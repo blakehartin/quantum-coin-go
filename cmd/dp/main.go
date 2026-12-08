@@ -54,7 +54,7 @@ const (
 	clientIdentifier = "geth" // Client identifier to advertise over the network
 )
 
-const VERSION_NUMBER = "v2.0.81"
+const VERSION_NUMBER = "v2.0.82"
 
 var (
 	// Git SHA1 commit hash of the release (set via linker flags)
@@ -264,6 +264,9 @@ func main() {
 	log.Info("||        Quantum Coin               ||")
 	log.Info("||              Q                    ||")
 	log.Info("||  Quantum Resistant Blockchain     ||")
+	log.Info("=======================================")
+    log.Info("||  HYBRID POST QUANTUM CRYPTOGRAPHY ||")
+	log.Info("||  SLH-DSA, ML-DSA, ML-KEM          ||")
 	log.Info("=======================================")
 	fmt.Println("VERSION_NUMBER", VERSION_NUMBER)
 
