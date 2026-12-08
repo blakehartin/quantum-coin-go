@@ -78,7 +78,7 @@ All **PQC-signature operations** use hybrid constructions combining post-quantum
 
 ## Post-Quantum Cryptography
 
-QuantumCoin uses **hybrid constructions** (PQC + classical) so the system remains secure against both classical attackers and quantum-capable adversaries. Hybrid mode also provides a hedge if any single primitive is weakened. See: [NIST PQC FAQs](https://csrc.nist.gov/projects/post-quantum-cryptography/faqs).
+QuantumCoin uses **hybrid constructions** (PQC + classical) so the system remains secure against both classical attackers and quantum-capable adversaries. Hybrid mode also provides a hedge if any single primitive is weakened. See: [NIST PQC FAQs](https://csrc.nist.gov/projects/post-quantum-cryptography/faqs). Signatures of both post-quantum and classical schemes have to verify successfully for a transaction to succeed. Both validator consensus messages and transactions are signed using hybrid NIST standardized post-quantum schemes. Likewise, standardized post-quantum key establishment schemes are used in hybrid to secure p2p communication.
 
 **Algorithms used (NIST standard names):**
 - **Signatures:** **ML-DSA** (Module-Lattice Digital Signature Algorithm; standardized from Dilithium; [FIPS 204](https://csrc.nist.gov/pubs/fips/204/final)), **SLH-DSA** (Stateless Hash-Based Digital Signature Algorithm; standardized from SPHINCS+; [FIPS 205](https://csrc.nist.gov/pubs/fips/205/final)), plus **ed25519** in a hybrid combiner.
