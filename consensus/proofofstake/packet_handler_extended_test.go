@@ -2,6 +2,7 @@ package proofofstake
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 	"time"
 
@@ -18,8 +19,21 @@ func TestPacketHandler_min_basic_time_hash(t *testing.T) {
 
 	parentHash := getTestParentHash(CurrentConsensusTest.TEST_CONSENSUS_BLOCK_NUMBER)
 
+	// PROPOSAL_TIME_HASH_START_BLOCK is past CONTEXT_BASED_START_BLOCK, so proposer selection is
+	// seeded by the consensus context, not the parent hash. Derive it exactly as PrepareConsensusData
+	// does (mock block context hashed with the validator count); predicting with ZERO_HASH picks an
+	// arbitrary validator, and the test would then sometimes skip the real proposer and stall on NIL.
+	blockContext, err := getBlockConsensusContext("", parentHash)
+	if err != nil {
+		t.Fatalf("getBlockConsensusContext: %v", err)
+	}
+	consensusContext := crypto.Keccak256Hash(blockContext[:], []byte(strconv.Itoa(len(*valMap))))
+
 	startTime := time.Now().UnixNano() / int64(time.Millisecond)
-	proposer, _, _ := getBlockProposer(parentHash, valMap, 1, valDetailsMap, CurrentConsensusTest.TEST_CONSENSUS_BLOCK_NUMBER, common.ZERO_HASH)
+	proposer, _, err := getBlockProposer(parentHash, valMap, 1, valDetailsMap, CurrentConsensusTest.TEST_CONSENSUS_BLOCK_NUMBER, consensusContext)
+	if err != nil {
+		t.Fatalf("getBlockProposer: %v", err)
+	}
 	log.Info("=================proposer", "proposer", proposer)
 
 	skipped := false

@@ -10,7 +10,6 @@ import (
 	"io/fs"
 	"io/ioutil"
 	"math/big"
-	"net"
 	"net/http"
 	"os"
 	"path"
@@ -207,8 +206,17 @@ func printHelp() {
 	fmt.Println("dputil peerlist")
 	fmt.Println("      Set the following environment variables:")
 	fmt.Println("           DP_RAW_URL")
-	fmt.Println("dputil checkconnect IP_ADDRESS")
-	fmt.Println("      Try a TCP connection to IP_ADDRESS on port 30303 (30s timeout). Prints ok or error.")
+	fmt.Println("dputil checkconnect [-listen] [IP_ADDRESS]")
+	fmt.Println("      Checks whether the node's P2P port (TCP 30303) is reachable from the internet.")
+	fmt.Println("      Without IP_ADDRESS, finds your public IP by asking your router (UPnP / NAT-PMP) and tests it.")
+	fmt.Println("      On failure, explains the likely cause and runs tracert/traceroute to show where it stopped.")
+	fmt.Println("      For a definitive check, run it with your public IP from a different network.")
+	fmt.Println("      -listen: run the same test, then keep TCP port 30303 open on all interfaces until Ctrl+C,")
+	fmt.Println("               printing each incoming connection (when the node is not running), so the port")
+	fmt.Println("               can be tested manually from another network.")
+	fmt.Println("      Optional environment variable:")
+	fmt.Println("           DP_IP_ECHO_URLS  comma-separated URLs that reply with the caller's IP as plain text;")
+	fmt.Println("                            used to show the IP the internet sees (differs from the router's behind a VPN)")
 	fmt.Println("===========")
 	fmt.Println("===========")
 }
@@ -749,22 +757,6 @@ func getPeerList() {
 	}
 }
 
-func checkConnect() {
-	if len(os.Args) < 3 {
-		printHelp()
-		return
-	}
-	addr := net.JoinHostPort(os.Args[2], "30303")
-	fmt.Println("connecting to", addr)
-	conn, err := net.DialTimeout("tcp", addr, 30*time.Second)
-	if err != nil {
-		fmt.Println("error", err)
-		return
-	}
-	conn.Close()
-	fmt.Println("ok, was able to connect to", addr)
-}
-
 func getTxn() {
 	if len(os.Args) < 3 {
 		printHelp()
@@ -844,7 +836,7 @@ func getTxnSig() {
 	filename := strings.TrimPrefix(strings.ToLower(hash), "0x") + ".json"
 	if err := os.WriteFile(filename, []byte(pretty), 0644); err != nil {
 
-		fmt.Println("Error writing file", filename,err)
+		fmt.Println("Error writing file", filename, err)
 		return
 	}
 	fmt.Println("Wrote transaction signatures to file: ", filename)
