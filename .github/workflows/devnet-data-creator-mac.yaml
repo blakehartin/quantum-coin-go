@@ -8,7 +8,7 @@ on:
 
 jobs:
   download:
-    runs-on: macos-14
+    runs-on: macos-15
     # Only run when mac-release completed successfully
     if: github.event.workflow_run.conclusion == 'success'
     permissions:

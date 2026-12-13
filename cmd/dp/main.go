@@ -54,7 +54,9 @@ const (
 	clientIdentifier = "geth" // Client identifier to advertise over the network
 )
 
-const VERSION_NUMBER = "v2.0.82"
+// VERSION_NUMBER is set at release build time via -ldflags "-X main.VERSION_NUMBER=<tag>".
+// The value below is only the fallback for local builds.
+var VERSION_NUMBER = "dev"
 
 var (
 	// Git SHA1 commit hash of the release (set via linker flags)

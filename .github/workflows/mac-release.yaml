@@ -14,7 +14,7 @@ jobs:
       fail-fast: true
 
       matrix:
-        os: [macos-14]
+        os: [macos-15]
         build_type: [Release]
 
     steps:
@@ -26,7 +26,7 @@ jobs:
     - name: Build
       run: |
          brew install coreutils --debug --verbose
-         mkdir ${{ github.workspace }}/build && go build -o ${{ github.workspace }}/build ./...
+         mkdir ${{ github.workspace }}/build && go build -ldflags "-X main.VERSION_NUMBER=${{ github.ref_name }} -X main.gitCommit=${{ github.sha }}" -o ${{ github.workspace }}/build ./...
 
     - name: Create Release
       

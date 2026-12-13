@@ -25,7 +25,7 @@ jobs:
         
     - name: Build
       run: |
-         mkdir ${{ github.workspace }}/build && go build -o ${{ github.workspace }}/build ./...
+         mkdir ${{ github.workspace }}/build && go build -ldflags "-X main.VERSION_NUMBER=${{ github.ref_name }} -X main.gitCommit=${{ github.sha }}" -o ${{ github.workspace }}/build ./...
 
     - name: Create Release
       
