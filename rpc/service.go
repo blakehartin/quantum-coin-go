@@ -36,8 +36,9 @@ var (
 )
 
 type serviceRegistry struct {
-	mu       sync.Mutex
-	services map[string]service
+	mu        sync.Mutex
+	services  map[string]service
+	forwarder Forwarder // optional; consulted before services, see forward.go
 }
 
 // service represents a registered object.

@@ -379,6 +379,13 @@ func (h *handler) handleCall(cp *callProc, msg *jsonrpcMessage) *jsonrpcMessage 
 	if msg.isSubscribe() {
 		return h.handleSubscribe(cp, msg)
 	}
+	if !msg.isUnsubscribe() {
+		if fwd := h.reg.getForwarder(); fwd != nil {
+			if resp, ok := h.forwardCall(cp, fwd, msg); ok {
+				return resp
+			}
+		}
+	}
 	var callb *callback
 	if msg.isUnsubscribe() {
 		callb = h.unsubscribeCb
@@ -408,6 +415,28 @@ func (h *handler) handleCall(cp *callProc, msg *jsonrpcMessage) *jsonrpcMessage 
 		newRPCServingTimer(msg.Method, answer.Error == nil).UpdateSince(start)
 	}
 	return answer
+}
+
+// forwardCall offers msg to the forwarder. ok is false when the forwarder
+// declined it and the call should be served locally.
+func (h *handler) forwardCall(cp *callProc, fwd Forwarder, msg *jsonrpcMessage) (*jsonrpcMessage, bool) {
+	start := time.Now()
+	result, handled, err := fwd.Forward(cp.ctx, msg.Method, msg.Params)
+	if !handled {
+		return nil, false
+	}
+	rpcRequestGauge.Inc(1)
+	rpcServingTimer.UpdateSince(start)
+	newRPCServingTimer(msg.Method, err == nil).UpdateSince(start)
+	if err != nil {
+		failedReqeustGauge.Inc(1)
+		return msg.errorResponse(err), true
+	}
+	successfulRequestGauge.Inc(1)
+	if len(result) == 0 {
+		result = null
+	}
+	return &jsonrpcMessage{Version: vsn, ID: msg.ID, Result: result}, true
 }
 
 // handleSubscribe processes *_subscribe method calls.

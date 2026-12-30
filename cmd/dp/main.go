@@ -191,6 +191,7 @@ var (
 		utils.RPCGlobalGasCapFlag,
 		utils.RPCGlobalTxFeeCapFlag,
 		utils.AllowUnprotectedTxs,
+		utils.ProxyNodesFlag,
 	}
 
 	metricsFlags = []cli.Flag{

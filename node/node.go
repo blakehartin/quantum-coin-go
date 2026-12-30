@@ -403,6 +403,20 @@ func (n *Node) stopRPC() {
 	n.stopInProc()
 }
 
+// SetRPCForwarder installs a call forwarder on the external RPC endpoints (HTTP,
+// WebSocket and IPC). It must be called before Start. The in-process handler is
+// left untouched so that internal users keep talking to the local node.
+func (n *Node) SetRPCForwarder(fn ForwarderFunc) {
+	n.lock.Lock()
+	defer n.lock.Unlock()
+	if n.state != initializingState {
+		panic("SetRPCForwarder called on a started node")
+	}
+	n.http.forwarder = fn
+	n.ws.forwarder = fn
+	n.ipc.forwarder = fn
+}
+
 // startInProc registers all RPC APIs on the inproc server.
 func (n *Node) startInProc() error {
 	for _, api := range n.rpcAPIs {

@@ -55,10 +55,16 @@ type rpcHandler struct {
 	server *rpc.Server
 }
 
+// ForwarderFunc builds the call forwarder for a transport exposing the given
+// modules (nil for IPC, which exposes all of them).
+type ForwarderFunc func(modules []string) rpc.Forwarder
+
 type httpServer struct {
 	log      log.Logger
 	timeouts rpc.HTTPTimeouts
 	mux      http.ServeMux // registered handlers go here
+
+	forwarder ForwarderFunc // optional, applied when RPC/WS is enabled
 
 	mu       sync.Mutex
 	server   *http.Server
@@ -298,6 +304,9 @@ func (h *httpServer) enableRPC(apis []rpc.API, config httpConfig) error {
 	if err := RegisterApisFromWhitelist(apis, config.Modules, srv, false); err != nil {
 		return err
 	}
+	if h.forwarder != nil {
+		srv.SetForwarder(h.forwarder(config.Modules))
+	}
 	h.httpConfig = config
 	h.httpHandler.Store(&rpcHandler{
 		Handler: NewHTTPHandlerStack(srv, config.CorsAllowedOrigins, config.Vhosts),
@@ -329,6 +338,9 @@ func (h *httpServer) enableWS(apis []rpc.API, config wsConfig) error {
 	srv := rpc.NewServer()
 	if err := RegisterApisFromWhitelist(apis, config.Modules, srv, false); err != nil {
 		return err
+	}
+	if h.forwarder != nil {
+		srv.SetForwarder(h.forwarder(config.Modules))
 	}
 	h.wsConfig = config
 	h.wsHandler.Store(&rpcHandler{
@@ -492,6 +504,8 @@ type ipcServer struct {
 	mu       sync.Mutex
 	listener net.Listener
 	srv      *rpc.Server
+
+	forwarder ForwarderFunc // optional
 }
 
 func newIPCServer(log log.Logger, endpoint string) *ipcServer {
@@ -506,7 +520,11 @@ func (is *ipcServer) start(apis []rpc.API) error {
 	if is.listener != nil {
 		return nil // already running
 	}
-	listener, srv, err := rpc.StartIPCEndpoint(is.endpoint, apis)
+	var fwd rpc.Forwarder
+	if is.forwarder != nil {
+		fwd = is.forwarder(nil)
+	}
+	listener, srv, err := rpc.StartIPCEndpointWithForwarder(is.endpoint, apis, fwd)
 	if err != nil {
 		is.log.Warn("IPC opening failed", "url", is.endpoint, "error", err)
 		return err

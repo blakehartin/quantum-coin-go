@@ -25,6 +25,10 @@ import (
 
 // StartIPCEndpoint starts an IPC endpoint.
 func StartIPCEndpoint(ipcEndpoint string, apis []API) (net.Listener, *Server, error) {
+	return startIPCEndpoint(ipcEndpoint, apis, nil)
+}
+
+func startIPCEndpoint(ipcEndpoint string, apis []API, fwd Forwarder) (net.Listener, *Server, error) {
 	// Register all the APIs exposed by the services.
 	var (
 		handler    = NewServer()
@@ -42,6 +46,9 @@ func StartIPCEndpoint(ipcEndpoint string, apis []API) (net.Listener, *Server, er
 		}
 	}
 	log.Debug("IPCs registered", "namespaces", strings.Join(registered, ","))
+	if fwd != nil {
+		handler.SetForwarder(fwd)
+	}
 	// All APIs registered, start the IPC listener.
 	listener, err := ipcListen(ipcEndpoint)
 	if err != nil {

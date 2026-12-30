@@ -35,6 +35,7 @@ import (
 	"github.com/quantumcoinproject/quantum-coin-go/metrics"
 	"github.com/quantumcoinproject/quantum-coin-go/node"
 	"github.com/quantumcoinproject/quantum-coin-go/params"
+	"github.com/quantumcoinproject/quantum-coin-go/rpc/rpcproxy"
 )
 
 var (
@@ -150,6 +151,17 @@ func makeFullNode(ctx *cli.Context) (*node.Node, ethapi.Backend) {
 		cfg.Eth.OverrideLondon = new(big.Int).SetUint64(ctx.GlobalUint64(utils.OverrideLondonFlag.Name))
 	}
 	backend, _ := utils.RegisterEthService(stack, &cfg.Eth)
+
+	// Forward external RPC calls to upstream nodes if requested.
+	if path := ctx.GlobalString(utils.ProxyNodesFlag.Name); path != "" {
+		nodes, err := rpcproxy.LoadNodes(path)
+		if err != nil {
+			utils.Fatalf("Invalid --%s: %v", utils.ProxyNodesFlag.Name, err)
+		}
+		proxy := rpcproxy.New(nodes)
+		stack.SetRPCForwarder(proxy.ForModules)
+		log.Info("RPC proxy mode enabled", "upstreams", len(nodes), "first (filters)", nodes[0], "namespaces", rpcproxy.DefaultNamespaces)
+	}
 
 	// Configure GraphQL if requested
 	if ctx.GlobalIsSet(utils.GraphQLEnabledFlag.Name) {
