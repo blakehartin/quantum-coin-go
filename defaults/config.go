@@ -313,7 +313,20 @@ var mainnetBlockCheckpoints = []BlockCheckpoint{
 	{2143470, common.HexToHash("0xd74a433e4a1c09a9c955a6bbee34e57b410285e4db65cefc22658fc06015478b")},
 	//ConversionTxnLastBlockNumber (last conversion block + 10).
 	{2143480, common.HexToHash("0x3af0f81f2379132daf3302a292b0e606dda20122310ccec2c23f1947b1bfd159")},
+	//First block at or after 00:00 UTC on the 1st of each month of 2026.
+	{3291781, common.HexToHash("0x4702944833e5959374197adf002b47501e43b8cd384195fb8202c0b158dd6207")}, //Jan 1st, 2026, 12:00:00 AM UTC
+	{3418431, common.HexToHash("0x3833a85b41b62611a8b1e52060a994117e6de61a56f6f17a31411f0a7ac758e1")}, //Feb 1st, 2026, 12:00:00 AM UTC
+	{3571919, common.HexToHash("0xc3589dcded45dcb769cd54dff212ee50fc5e21d343b8b996d2795e1dd13ff790")}, //Mar 1st, 2026, 12:00:00 AM UTC
+	{3735704, common.HexToHash("0x0392382a896aff00f86ca00604cab85ee07e50f89b7aa90b2ad37dd6c41a824a")}, //Apr 1st, 2026, 12:00:00 AM UTC
+	{3916886, common.HexToHash("0xc877114351d60c0f79efd717c79dc9d11c31d94675a13ec9e48a5768a4cd9c94")}, //May 1st, 2026, 12:00:00 AM UTC
+	{4097321, common.HexToHash("0x4fadef7b183c5c03d12124e73fa69b069944fb624d7c7d23c8a7365bae22fff4")}, //Jun 1st, 2026, 12:00:00 AM UTC
+	{4266033, common.HexToHash("0x501a4efdacfeb5bcb9a30fd75a62b0f5a931af4aae8ced141453330024598cb3")}, //Jul 1st, 2026, 12:00:00 AM UTC
+	{4442125, common.HexToHash("0x913026d89df60055144b5f7380f44b63f6c1478f71fd58d2d3d2d68fa761d8c3")}, //Aug 1st, 2026, 12:00:00 AM UTC
+	{4621717, common.HexToHash("0xfde2f7a43f1ace0d0c9ce2a39e7cdc37d60f78278b92c60711a9b2263dda1ff8")}, //Sep 1st, 2026, 12:00:00 AM UTC
+	{4811599, common.HexToHash("0xd865c66698ff30968f192e7552d0ac28fcef94da549e33d4b79a4b8087de4b53")}, //Oct 1st, 2026, 12:01:00 AM UTC
+	{4985414, common.HexToHash("0x3fdfe4fc4a2c71dd8d148f71533f6dc6645796b695d5783d8aafabf74fe14535")}, //Nov 1st, 2026, 12:00:00 AM UTC
 	{5000000, common.HexToHash("0x4a245e676693c8dd340ef3caf1cc07573989b1c223726a8fa898d0549b6c2b5b")},
+	{5147910, common.HexToHash("0x9b170c6c1c755abae011b6d46be4f57d681d5b86b69f848bd03e5b3ced78a601")}, //Dec 1st, 2026, 12:00:00 AM UTC
 }
 
 // GetBlockCheckpoint returns the published hash for number, if it is a checkpoint height.
