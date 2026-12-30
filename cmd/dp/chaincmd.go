@@ -99,6 +99,7 @@ The dumpgenesis command dumps the genesis block configuration in JSON format to 
 			utils.MetricsInfluxDBTagsFlag,
 			utils.TxLookupLimitFlag,
 			utils.FreezerModeFlag,
+			utils.FreezerThresholdFlag,
 		},
 		Category: "BLOCKCHAIN COMMANDS",
 		Description: `

@@ -438,7 +438,7 @@ func TestAncientStorage(t *testing.T) {
 	}
 	defer os.Remove(frdir)
 
-	db, err := NewDatabaseWithFreezer(NewMemoryDatabase(), frdir, "", false, "skipnone")
+	db, err := NewDatabaseWithFreezer(NewMemoryDatabase(), frdir, "", false, "skipnone", 0)
 	if err != nil {
 		t.Fatalf("failed to create database with ancient backend")
 	}

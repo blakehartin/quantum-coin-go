@@ -54,6 +54,7 @@ var AppHelpFlagGroups = []flags.FlagGroup{
 			utils.IdentityFlag,
 			utils.WhitelistFlag,
 			utils.FreezerModeFlag,
+			utils.FreezerThresholdFlag,
 		},
 	},
 	{

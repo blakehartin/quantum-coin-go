@@ -222,6 +222,11 @@ var (
 		Usage: `If empty or skipall, skips freezer. if skipappend, skips appending to ancient (chaindata) but truncates from current db. if skipnone, truncates from current db and appends to ancient.'`,
 		Value: defaultFreezerMode,
 	}
+	FreezerThresholdFlag = cli.Uint64Flag{
+		Name:  "freezerthreshold",
+		Usage: "Number of most recent blocks kept in the live database when --freezermode is skipappend or skipnone; older blocks are removed (minimum 256)",
+		Value: params.FreezerFullImmutabilityThreshold,
+	}
 	GCModeFlag = cli.StringFlag{
 		Name:  "gcmode",
 		Usage: `Blockchain garbage collection mode ("full", "archive")`,
@@ -1496,6 +1501,7 @@ func SetEthConfig(ctx *cli.Context, stack *node.Node, cfg *ethconfig.Config) {
 		cfg.FreezerMode = rawdb.FreezerModeSkipAll
 		log.Info("FreezerModeFlag is not set")
 	}
+	cfg.FreezerThreshold = freezerThreshold(ctx)
 	setEtherbase(ctx, ks, cfg)
 	setGPO(ctx, &cfg.GPO, ctx.GlobalString(SyncModeFlag.Name) == "light")
 	setTxPool(ctx, &cfg.TxPool)
@@ -1743,6 +1749,21 @@ func SplitTagsFlag(tagsFlag string) map[string]string {
 	return tagsMap
 }
 
+// freezerThreshold returns the --freezerthreshold value, or 0 (meaning the
+// default, params.FreezerFullImmutabilityThreshold) when the flag is not set.
+// It exits if the value is below params.FreezerMinThreshold.
+func freezerThreshold(ctx *cli.Context) uint64 {
+	if !ctx.GlobalIsSet(FreezerThresholdFlag.Name) {
+		return 0
+	}
+	threshold := ctx.GlobalUint64(FreezerThresholdFlag.Name)
+	if threshold < params.FreezerMinThreshold {
+		Fatalf("--%s must be at least %d, got %d", FreezerThresholdFlag.Name, params.FreezerMinThreshold, threshold)
+	}
+	log.Info("FreezerThresholdFlag is set", "FreezerThreshold", threshold)
+	return threshold
+}
+
 // MakeChainDatabase open an LevelDB using the flags passed to the client and will hard crash if it fails.
 func MakeChainDatabase(ctx *cli.Context, stack *node.Node, readonly bool) ethdb.Database {
 	var (
@@ -1763,7 +1784,7 @@ func MakeChainDatabase(ctx *cli.Context, stack *node.Node, readonly bool) ethdb.
 		}
 		if freezerMode == rawdb.FreezerModeSkipAll || freezerMode == rawdb.FreezerModeSkipAppend || freezerMode == rawdb.FreezerModeSkipNone {
 			log.Info("MakeChainDatabase OpenDatabaseWithFreezer", "freezerMode", freezerMode)
-			chainDb, err = stack.OpenDatabaseWithFreezer(name, cache, handles, ctx.GlobalString(AncientFlag.Name), "", readonly, freezerMode)
+			chainDb, err = stack.OpenDatabaseWithFreezer(name, cache, handles, ctx.GlobalString(AncientFlag.Name), "", readonly, freezerMode, freezerThreshold(ctx))
 		} else {
 			log.Warn("MakeChainDatabase freezerMode is incorrect. setting to default", "freezerMode", freezerMode)
 			freezerMode = ""

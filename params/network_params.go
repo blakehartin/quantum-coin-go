@@ -59,7 +59,14 @@ const (
 	// the freezer as the cutoff threshold and by clique as the snapshot trust limit.
 	FullImmutabilityThreshold = 9000000000
 
+	// FreezerFullImmutabilityThreshold is the default number of most recent blocks
+	// kept in the live (key-value) database when the freezer runs
+	// (--freezermode skipappend / skipnone). Older blocks are moved out of it.
+	// It can be overridden with --freezerthreshold.
 	FreezerFullImmutabilityThreshold = 90000
+
+	// FreezerMinThreshold is the smallest value accepted for --freezerthreshold.
+	FreezerMinThreshold = 256
 
 	// LightImmutabilityThreshold is the number of blocks after which a header chain
 	// segment is considered immutable for light client(i.e. soft finality). It is used by

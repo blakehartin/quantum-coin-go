@@ -140,7 +140,7 @@ func TestUBF030_CloseSyncsHead(t *testing.T) {
 // Upstream 83989a19b (#25776).
 func TestUBF031_FreezeBackoffTimerReused(t *testing.T) {
 	dir := ubfTempDir(t)
-	f, err := newFreezer(filepath.Join(dir, "ancient"), "test/", false, FreezerModeSkipNone)
+	f, err := newFreezer(filepath.Join(dir, "ancient"), "test/", false, FreezerModeSkipNone, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

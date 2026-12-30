@@ -159,6 +159,7 @@ var (
 		utils.RebroadcastCountFlag,
 		utils.ProfPortFlag,
 		utils.FreezerModeFlag,
+		utils.FreezerThresholdFlag,
 		utils.CryptoBreakglassBlockFlag,
 	}
 

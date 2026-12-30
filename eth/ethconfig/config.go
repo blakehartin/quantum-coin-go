@@ -140,6 +140,10 @@ type Config struct {
 
 	FreezerMode string
 
+	// FreezerThreshold is the number of most recent blocks kept in the live
+	// database when the freezer runs. 0 means params.FreezerFullImmutabilityThreshold.
+	FreezerThreshold uint64
+
 	NoPruning  bool // Whether to disable pruning and flush everything to disk
 	NoPrefetch bool // Whether to disable prefetching and only load state on demand
 

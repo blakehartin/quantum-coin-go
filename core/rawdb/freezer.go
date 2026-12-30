@@ -79,7 +79,7 @@ type freezer struct {
 	// 64-bit aligned fields can be atomic. The struct is guaranteed to be so aligned,
 	// so take advantage of that (https://golang.org/pkg/sync/atomic/#pkg-note-BUG).
 	frozen    uint64 // Number of blocks already frozen
-	threshold uint64 // Number of recent blocks not to freeze (params.FullImmutabilityThreshold apart from tests)
+	threshold uint64 // Number of recent blocks not to freeze (params.FreezerFullImmutabilityThreshold unless overridden)
 
 	readonly     bool
 	freezerMode  string
@@ -94,8 +94,12 @@ type freezer struct {
 }
 
 // newFreezer creates a chain freezer that moves ancient chain data into
-// append-only flat file containers.
-func newFreezer(datadir string, namespace string, readonly bool, freezerMode string) (*freezer, error) {
+// append-only flat file containers. threshold is the number of most recent
+// blocks not to freeze; 0 selects params.FreezerFullImmutabilityThreshold.
+func newFreezer(datadir string, namespace string, readonly bool, freezerMode string, threshold uint64) (*freezer, error) {
+	if threshold == 0 {
+		threshold = params.FreezerFullImmutabilityThreshold
+	}
 	// Create the initial freezer object
 	var (
 		readMeter  = metrics.NewRegisteredMeter(namespace+"ancient/read", nil)
@@ -118,7 +122,7 @@ func newFreezer(datadir string, namespace string, readonly bool, freezerMode str
 	// Open all the supported data tables
 	freezer := &freezer{
 		readonly:     readonly,
-		threshold:    params.FreezerFullImmutabilityThreshold,
+		threshold:    threshold,
 		tables:       make(map[string]*freezerTable),
 		instanceLock: lock,
 		trigger:      make(chan chan struct{}),
@@ -301,7 +305,7 @@ func (f *freezer) freeze(db ethdb.KeyValueStore) {
 		log.Info("Freezer skipping", "freezerMode", f.freezerMode)
 		return
 	}
-	log.Info("Freezer starting", "freezerMode", f.freezerMode, "frozen", f.frozen)
+	log.Info("Freezer starting", "freezerMode", f.freezerMode, "frozen", f.frozen, "threshold", atomic.LoadUint64(&f.threshold))
 
 	nfdb := &nofreezedb{KeyValueStore: db}
 

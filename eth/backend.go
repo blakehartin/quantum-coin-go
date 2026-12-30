@@ -119,13 +119,13 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 		freezerMode = rawdb.FreezerModeSkipAll
 	}
 	if freezerMode == rawdb.FreezerModeSkipAll || freezerMode == rawdb.FreezerModeSkipAppend || freezerMode == rawdb.FreezerModeSkipNone {
-		log.Info("Backend OpenDatabaseWithFreezer", "freezerMode", freezerMode)
+		log.Info("Backend OpenDatabaseWithFreezer", "freezerMode", freezerMode, "freezerThreshold", config.FreezerThreshold)
 	} else {
 		log.Warn("Backend freezerMode is incorrect. setting to default", "freezerMode", freezerMode)
 		freezerMode = ""
 	}
 
-	chainDb, err := stack.OpenDatabaseWithFreezer("chaindata", config.DatabaseCache, config.DatabaseHandles, config.DatabaseFreezer, "eth/db/chaindata/", false, config.FreezerMode)
+	chainDb, err := stack.OpenDatabaseWithFreezer("chaindata", config.DatabaseCache, config.DatabaseHandles, config.DatabaseFreezer, "eth/db/chaindata/", false, config.FreezerMode, config.FreezerThreshold)
 	if err != nil {
 		return nil, err
 	}
