@@ -227,6 +227,7 @@ var AppHelpFlagGroups = []flags.FlagGroup{
 			utils.RebroadcastCountFlag,
 			utils.ProfPortFlag,
 			utils.CryptoBreakglassBlockFlag,
+			utils.ValidatorBreakglassBlockFlag,
 		},
 	},
 }

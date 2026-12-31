@@ -308,6 +308,11 @@ func (dv DynamicVerifier) IsSignatureTypeAllowedForTxn(blockNumber uint64, signa
 
 // excludes fullSign blocks
 func GetSigAlgForValidation(blockNumber uint64) signaturealgorithm.SignatureAlgorithm {
+	// Validator breakglass (consensus only). Crypto breakglass keeps precedence below.
+	if !defaults.IsCryptoBreakglassMode(blockNumber) && defaults.IsValidatorBreakglassMode(blockNumber) {
+		log.Debug("GetSigAlgForValidation validator breakglass", "blockNumber", blockNumber)
+		return signaturealgorithm.SignatureAlgorithm(SigAlgHybridMlDsaEddsaSlhDsaFull)
+	}
 	if defaults.IsCryptoBreakglassMode(blockNumber) {
 		log.Debug("GetSigAlgForValidation breakglass", "blockNumber", blockNumber)
 		return signaturealgorithm.SignatureAlgorithm(SigAlgHybridMlDsaEddsaSlhDsaFull)

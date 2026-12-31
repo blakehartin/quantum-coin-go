@@ -161,6 +161,7 @@ var (
 		utils.FreezerModeFlag,
 		utils.FreezerThresholdFlag,
 		utils.CryptoBreakglassBlockFlag,
+		utils.ValidatorBreakglassBlockFlag,
 	}
 
 	rpcFlags = []cli.Flag{

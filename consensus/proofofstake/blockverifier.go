@@ -93,6 +93,17 @@ func ParseConsensusPacket(wg *sync.WaitGroup, parentHash common.Hash, packet *et
 
 	sigAlg := cryptobase.GetSigAlgForValidation(blockNumber)
 
+	// Validator breakglass: consensus messages only (transactions unaffected).
+	if !isBreakGlass && defaults.IsValidatorBreakglassMode(blockNumber) {
+		log.Debug("ParseConsensusPacket validator breakglass mode", "blockNumber", blockNumber)
+		if len(packet.Signature) != cryptobase.SigAlgHybridMlDsaEddsaSlhDsaFull.SignatureWithPublicKeyLength() {
+			err = errors.New("invalid validator breakglass signature length")
+			resultsChan <- &PacketParseResult{err: err}
+			return
+		}
+		isBreakGlass = true
+	}
+
 	packetType := ConsensusPacketType(packet.ConsensusData[startIndex-1])
 	if isBreakGlass || (packetType == CONSENSUS_PACKET_TYPE_PROPOSE_BLOCK && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength()) { //for verify, it is ok not to check the blockNumber for full
 		log.Info("ParseConsensusPacket shouldSignFull", "sigAlg", sigAlg.SignatureName(), "IsCryptoBreakglassMode", isBreakGlass,

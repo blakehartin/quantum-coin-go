@@ -761,6 +761,11 @@ var (
 		Name:  "crypto.breakglass.block",
 		Usage: "Block after which full sign mode is force required for new transactions and attestations.",
 	}
+
+	ValidatorBreakglassBlockFlag = cli.IntFlag{
+		Name:  "validator.breakglass.block",
+		Usage: "Block from which consensus messages must be signed with MLDSA full; regular transactions are unaffected. Hard fork: must be set identically on ALL nodes (validators and full/RPC nodes) and kept permanently. Must be >= SigAlgSwitchBlock.",
+	}
 )
 
 // MakeDataDir retrieves the currently requested data directory, terminating
@@ -1253,6 +1258,16 @@ func SetNodeConfig(ctx *cli.Context, cfg *node.Config) {
 			log.Error("SetCryptoBreakGlassBlock failed", "err", err)
 		} else {
 			log.Warn("CryptoBreakGlassBlock mode", "blockNumber", cfg.CryptoBreakglassBlock)
+		}
+	}
+
+	if ctx.GlobalIsSet(ValidatorBreakglassBlockFlag.Name) {
+		cfg.ValidatorBreakglassBlock = ctx.GlobalUint64(ValidatorBreakglassBlockFlag.Name)
+		err := defaults.SetValidatorBreakglassBlock(cfg.ValidatorBreakglassBlock)
+		if err != nil {
+			Fatalf("SetValidatorBreakglassBlock failed: %v", err)
+		} else {
+			log.Warn("ValidatorBreakglassBlock mode", "blockNumber", cfg.ValidatorBreakglassBlock)
 		}
 	}
 

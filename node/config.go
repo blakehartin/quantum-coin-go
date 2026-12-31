@@ -198,6 +198,8 @@ type Config struct {
 
 	CryptoBreakglassBlock uint64 `toml:",omitempty"`
 
+	ValidatorBreakglassBlock uint64 `toml:",omitempty"`
+
 	ProfPort int `toml:",omitempty"`
 }
 

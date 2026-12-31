@@ -26,6 +26,7 @@ var DEFAULT_PRICE = int64(47619047619047600)
 var SigningContextLevel1Multiplier = int64(20)
 var SigningContextLevel2Multiplier = int64(30)
 var cryptoBreakglassBlock uint64 = 0
+var validatorBreakglassBlock uint64 = 0
 var signingMode byte = 1 //crypto.DILITHIUM_ED25519_SPHINCS_COMPACT_ID)
 var okConfig bool = LoadDefaultConfig()
 
@@ -54,6 +55,14 @@ func GetMaxGasLimit(blockNumber uint64) uint64 {
 		}
 		return DefaultConfig.BreakglassDefaultGasLimit
 	}
+	// Validator breakglass applies the same reduced ceiling. Crypto breakglass, handled
+	// above, always returns first and therefore keeps precedence.
+	if IsValidatorBreakglassMode(blockNumber) {
+		if IsGasV3(blockNumber) {
+			return DefaultConfig.BreakglassDefaultGasLimitV2
+		}
+		return DefaultConfig.BreakglassDefaultGasLimit
+	}
 	if IsGasV3(blockNumber) {
 		return DefaultConfig.DefaultGasLimitV2
 	}
@@ -70,6 +79,28 @@ func SetCryptoBreakGlassBlock(blockNumber uint64) error {
 
 func IsCryptoBreakglassMode(blockNumber uint64) bool {
 	return cryptoBreakglassBlock != 0 && blockNumber >= cryptoBreakglassBlock
+}
+
+// SetValidatorBreakglassBlock sets the block from which consensus messages must be
+// signed with the qualified full signing scheme (MLDSA full), while regular
+// transactions keep their normal signing rules. Set-once; 0 resets. It must not be
+// below SigAlgSwitchBlock: before it, full-sign consensus uses the legacy context
+// and scheme, which the MLDSA full verifier rejects, so consensus would halt.
+func SetValidatorBreakglassBlock(blockNumber uint64) error {
+	if validatorBreakglassBlock > 0 && blockNumber != 0 {
+		return errors.New("SetValidatorBreakglassBlock already set")
+	}
+	if blockNumber != 0 && blockNumber < DefaultConfig.PosConfig.SigAlgSwitchBlock {
+		return errors.New("SetValidatorBreakglassBlock block number is below SigAlgSwitchBlock")
+	}
+	validatorBreakglassBlock = blockNumber
+	return nil
+}
+
+// IsValidatorBreakglassMode reports whether validator (consensus-only) breakglass
+// mode is active at the given block. Always false when unset (0).
+func IsValidatorBreakglassMode(blockNumber uint64) bool {
+	return validatorBreakglassBlock != 0 && blockNumber >= validatorBreakglassBlock
 }
 
 // IsGasTipActive reports whether gas tip / priority fee support is active at the

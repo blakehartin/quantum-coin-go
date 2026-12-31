@@ -675,6 +675,9 @@ func shouldSignFull(blockNumber uint64) bool {
 	if defaults.IsCryptoBreakglassMode(blockNumber) {
 		return true
 	}
+	if defaults.IsValidatorBreakglassMode(blockNumber) {
+		return true
+	}
 	return false
 }
 
@@ -707,6 +710,15 @@ func (cph *ConsensusHandler) processPacket(packet *eth.ConsensusPacket, blockNum
 	isBreakGlass := defaults.IsCryptoBreakglassMode(blockNumber)
 	if defaults.IsCryptoBreakglassMode(blockNumber) && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength() {
 		return errors.New("invalid breakglass signature length")
+	}
+
+	// Validator breakglass: consensus messages only (transactions unaffected).
+	if !isBreakGlass && defaults.IsValidatorBreakglassMode(blockNumber) {
+		log.Debug("processPacket validator breakglass mode", "blockNumber", blockNumber)
+		if len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength() {
+			return errors.New("invalid validator breakglass signature length")
+		}
+		isBreakGlass = true
 	}
 
 	if isBreakGlass || (packetType == CONSENSUS_PACKET_TYPE_PROPOSE_BLOCK && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength()) { //for verify, it is ok not to check the blockNumber for full
@@ -1340,6 +1352,15 @@ func parsePacketInternal(packet *eth.ConsensusPacket, blockNumber uint64, parseH
 	isBreakGlass := defaults.IsCryptoBreakglassMode(blockNumber)
 	if defaults.IsCryptoBreakglassMode(blockNumber) && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength() {
 		return 0, common.Address{}, 0, nil, errors.New("invalid breakglass signature length")
+	}
+
+	// Validator breakglass: consensus messages only (transactions unaffected).
+	if !isBreakGlass && defaults.IsValidatorBreakglassMode(blockNumber) {
+		log.Debug("parsePacketInternal validator breakglass mode", "blockNumber", blockNumber)
+		if len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength() {
+			return 0, common.Address{}, 0, nil, errors.New("invalid validator breakglass signature length")
+		}
+		isBreakGlass = true
 	}
 
 	if isBreakGlass || (packetType == CONSENSUS_PACKET_TYPE_PROPOSE_BLOCK && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength()) { //for verify, it is ok not to check the blockNumber for full
@@ -2746,6 +2767,10 @@ func (cph *ConsensusHandler) HandleConsensus(parentHash common.Hash, txns []comm
 func (cph *ConsensusHandler) createConsensusPacket(parentHash common.Hash, data []byte, fullSign bool, blockNumber uint64) (*eth.ConsensusPacket, error) {
 	if cph.signFn == nil {
 		return nil, errors.New("signFn is not set")
+	}
+	// Validator breakglass: all consensus packets are full-signed (transactions unaffected).
+	if !fullSign && defaults.IsValidatorBreakglassMode(blockNumber) {
+		fullSign = true
 	}
 	dataToSign := append(parentHash.Bytes(), data...)
 	var signature []byte

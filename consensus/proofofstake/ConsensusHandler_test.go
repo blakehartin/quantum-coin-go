@@ -199,6 +199,9 @@ func (ct *ConsensusTest) getSigner(packet *eth.ConsensusPacket) (common.Address,
 
 	packetType := ConsensusPacketType(packet.ConsensusData[startIndex-1])
 	isBreakGlass := defaults.IsCryptoBreakglassMode(ct.TEST_CONSENSUS_BLOCK_NUMBER)
+	if !isBreakGlass && defaults.IsValidatorBreakglassMode(ct.TEST_CONSENSUS_BLOCK_NUMBER) {
+		isBreakGlass = true
+	}
 	if isBreakGlass || (packetType == CONSENSUS_PACKET_TYPE_PROPOSE_BLOCK && len(packet.Signature) != sigAlg.SignatureWithPublicKeyLength()) {
 		log.Info("getSigner shouldSignFull", "sigAlg", sigAlg.SignatureName(), "IsCryptoBreakglassMode", isBreakGlass,
 			"len(packet.Signature)", len(packet.Signature), "sigAlg.SignatureWithPublicKeyLength()", sigAlg.SignatureWithPublicKeyLength(), "name", sigAlg.SignatureName(),
@@ -302,6 +305,9 @@ func (p *MockP2PHandler) BroadcastConsensusData(packet *eth.ConsensusPacket) err
 			signer, err := p.consensusTest.getSigner(packet)
 			if err != nil {
 				log.Error("getSigner error", "error", err, "TEST_CONSENSUS_BLOCK_NUMBER", p.consensusTest.TEST_CONSENSUS_BLOCK_NUMBER)
+				if defaults.IsValidatorBreakglassMode(p.consensusTest.TEST_CONSENSUS_BLOCK_NUMBER) { //stray packets due to timing mismatch
+					continue
+				}
 				if defaults.IsCryptoBreakglassMode(p.consensusTest.TEST_CONSENSUS_BLOCK_NUMBER) == false { //stray packets due to timing mismatch
 					fmt.Println("TEST_CONSENSUS_BLOCK_NUMBER", p.consensusTest.TEST_CONSENSUS_BLOCK_NUMBER)
 					panic("unexpected")
@@ -833,6 +839,29 @@ func TestPacketHandler_basic_various_blocks(t *testing.T) {
 	for _, tc := range testCases {
 		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
+			fmt.Println("TEST_CONSENSUS_BLOCK_NUMBER", tc.blockNumber)
+			for i := 1; i <= TEST_ITERATIONS; i++ {
+				fmt.Println("iteration", i)
+				testPacketHandler_basic(4, tc.blockNumber, t)
+			}
+		})
+	}
+
+	// Breakglass modes, run last so every case above runs with the flags unset. Each uses
+	// its own block number so stray packets cannot cross between subtests.
+	breakglassCases := []struct {
+		name        string
+		blockNumber uint64
+		setup       func(t *testing.T, blockNumber uint64)
+	}{
+		{"ValidatorBreakglassBlock", defaults.DefaultConfig.PosConfig.GasV3StartBlock + 2, setupValidatorBreakglassForTest},
+		{"CryptoBreakglassBlock", defaults.DefaultConfig.PosConfig.GasV3StartBlock + 3, setupCryptoBreakglassForTest},
+	}
+
+	for _, tc := range breakglassCases {
+		tc := tc
+		t.Run(tc.name, func(t *testing.T) {
+			tc.setup(t, tc.blockNumber)
 			fmt.Println("TEST_CONSENSUS_BLOCK_NUMBER", tc.blockNumber)
 			for i := 1; i <= TEST_ITERATIONS; i++ {
 				fmt.Println("iteration", i)
