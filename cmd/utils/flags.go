@@ -597,7 +597,7 @@ var (
 	}
 	ProxyNodesFlag = cli.StringFlag{
 		Name:  "proxynodes",
-		Usage: "Path to a JSON file listing upstream RPC nodes, e.g. [\"10.0.0.1:8545\"]. External eth/net/txpool RPC calls are forwarded to a random upstream (filter calls always to the first)",
+		Usage: "Path to a JSON file listing upstream RPC nodes, e.g. [\"10.0.0.1:8545\"]. External eth/net/txpool/proofofstake RPC calls are forwarded to a random upstream (filter calls always to the first)",
 	}
 
 	// Network Settings

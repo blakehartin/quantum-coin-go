@@ -212,4 +212,12 @@ func TestForwardNotHandled(t *testing.T) {
 	if _, handled, _ := p.ForModules([]string{"eth", "net", "txpool"}).Forward(context.Background(), "txpool_status", nil); !handled {
 		t.Error("txpool_status should be forwarded")
 	}
+	for _, m := range []string{"proofofstake_getBlockConsensusData", "proofofstake_getBlockConsensusDataWithSignatures", "proofofstake_listValidators"} {
+		if _, handled, _ := p.ForModules([]string{"eth", "proofofstake"}).Forward(context.Background(), m, json.RawMessage(`["0x3e8"]`)); !handled {
+			t.Errorf("%s should be forwarded", m)
+		}
+		if _, handled, _ := p.ForModules([]string{"eth"}).Forward(context.Background(), m, nil); handled {
+			t.Errorf("%s forwarded on a transport without proofofstake enabled", m)
+		}
+	}
 }

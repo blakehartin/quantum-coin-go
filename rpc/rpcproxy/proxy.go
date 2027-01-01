@@ -35,8 +35,9 @@ const (
 	maxResponseSize = 25 * 1000 * 1000
 )
 
-// DefaultNamespaces are the namespaces whose calls are forwarded.
-var DefaultNamespaces = []string{"eth", "net", "txpool"}
+// DefaultNamespaces are the namespaces whose calls are forwarded. proofofstake
+// holds read-only chain queries (consensus data, validators, staking, conversions).
+var DefaultNamespaces = []string{"eth", "net", "txpool", "proofofstake"}
 
 // localOnlyMethods use the local node's accounts and must never be sent upstream.
 var localOnlyMethods = map[string]bool{
